@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
+[hidden]{display:none!important}
 /* Layout: geological strata. Tiers are rock layers drawn with one hatch vocabulary (dense, diagonal, dots).
    Hairline rules instead of cards, square corners, serif for statements, grotesk for the working parts. */
 :root{
@@ -402,6 +403,7 @@ footer p{max-width:90ch}
 <style>body{margin:0}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}</style>
 </head>
 <body>
+
 <header class="top">
   <div class="wrap">
     <div class="mark"><i class="hx-1" aria-hidden="true"></i><span>AI Use Case Tiering</span></div>
@@ -445,12 +447,23 @@ footer p{max-width:90ch}
               <div class="scale scale4" id="o-access" role="radiogroup" aria-label="What the agent can act on"></div>
               <div class="scale-desc" id="d-access" aria-live="polite"></div>
               <label class="chk-row" for="a-limit" id="row-limit"><input type="checkbox" autocomplete="off" id="a-limit"><span class="box" aria-hidden="true"></span><span><b>Hard limit on amounts</b><small>Per action or per day, enforced by the system rather than by the agent's own instructions.</small></span></label>
-              <label class="chk-row" for="a-rev"><input type="checkbox" autocomplete="off" id="a-rev"><span class="box" aria-hidden="true"></span><span><b>Its actions can be undone</b><small>In full. A correcting entry does not bring back money that has already left.</small></span></label>
+              <label class="chk-row" for="a-rev"><input type="checkbox" autocomplete="off" id="a-rev"><span class="box" aria-hidden="true"></span><span><b>Its actions can be undone</b><small>In full, for example through a hold before payment settles. A correcting entry does not bring back money that has already left.</small></span></label>
               <label class="chk-row" for="a-guard"><input type="checkbox" autocomplete="off" id="a-guard"><span class="box" aria-hidden="true"></span><span><b>Guardrails sit outside the model and are tested</b><small>Limits on data access, tool calls and network egress, tested against failure modes. Instructions in the prompt do not count. <span class="ref">5.15</span></small></span></label>
               <label class="chk-row" for="a-log"><input type="checkbox" autocomplete="off" id="a-log"><span class="box" aria-hidden="true"></span><span><b>Every action and tool call is logged</b><small>So reviewers can see what it did, not only what it concluded. <span class="ref">5.23(a)</span></small></span></label>
             </div>
             <div class="switches">
-              <label class="sw-row" for="f-tp"><input type="checkbox" autocomplete="off" id="f-tp"><span class="toggle" aria-hidden="true"></span><span><b>Third-party model with limited visibility</b><small>The vendor does not disclose design or training data in usable detail. Adds one point of Complexity.</small></span></label>
+              <label class="sw-row" for="f-tp"><input type="checkbox" autocomplete="off" id="f-tp"><span class="toggle" aria-hidden="true"></span><span><b>Third-party AI</b><small>Bought, licensed or used as a service from an external provider, including AI switched on inside software the bank already uses.</small></span></label>
+              <div class="ag-block" id="vd-block" hidden>
+                <div class="ag-h"><b>Vendor profile</b><button class="i" data-info="vendor" aria-expanded="false" aria-label="About the vendor profile">i</button></div>
+                <p class="small muted">The bank stays accountable for AI it buys. What it can see sets Complexity, what it has agreed with the vendor sets the open points <span class="ref">5.10, 5.11</span></p>
+                <p class="small muted">This is not a vendor due diligence. Outsourcing and third-party rules apply alongside it <span class="ref">fn 39</span></p>
+                <div class="ag-q">What can the bank see?</div>
+                <div class="scale scale4" id="o-vis" role="radiogroup" aria-label="What the bank can see of the vendor's model"></div>
+                <div class="scale-desc" id="d-vis" aria-live="polite"></div>
+                <label class="chk-row" for="v-test"><input type="checkbox" autocomplete="off" id="v-test"><span class="box" aria-hidden="true"></span><span><b>Tested on the bank's own data</b><small>In the bank's use case, with testing that covers what the vendor does not disclose. <span class="ref">5.10</span></small></span></label>
+                <label class="chk-row" for="v-change"><input type="checkbox" autocomplete="off" id="v-change"><span class="box" aria-hidden="true"></span><span><b>Notice before the vendor changes it</b><small>Agreed in the contract, so the bank can assess an update before it takes effect. <span class="ref">5.11(d), (f)</span></small></span></label>
+                <label class="chk-row" for="v-exit"><input type="checkbox" autocomplete="off" id="v-exit"><span class="box" aria-hidden="true"></span><span><b>Fallback if the vendor fails</b><small>A tested plan for outages, unexpected behaviour or the end of vendor support. <span class="ref">5.11(e)</span></small></span></label>
+              </div>
               <label class="sw-row" for="f-dyn"><input type="checkbox" autocomplete="off" id="f-dyn"><span class="toggle" aria-hidden="true"></span><span><b>Updates itself automatically</b><small>Retrains in production. Tightens monitoring, does not change the tier.</small></span></label>
             </div>
           </div>
@@ -582,7 +595,7 @@ const TIER_NAME = {1:"Tier 1",2:"Tier 2",3:"Tier 3",BG:"Basic governance",OOS:"O
 const TIER_DESC = {1:"Independent validation",2:"Documented review",3:"Peer review",BG:"Governance only",OOS:"Not AI"};
 
 const INFO = {
-  tech:"MAS treats machine-based systems whose outputs are derived through learned premises as AI (1.3). Tools whose outputs follow only from rules or formulae written by people are out of scope (1.3, footnote 6). A logistic regression can count as both a statistical model and AI (IP, Annex A). The technique sets the starting point for Complexity (4.12b). For third-party AI, limited visibility into the model and its data raises Complexity, and AI switched on inside software the bank already uses must be identified too (4.2, footnote 21). Self-updating AI needs enhanced change controls (5.25c). Here that tightens monitoring but does not move the tier, because MAS places change frequency under change management, not materiality.",
+  tech:"MAS treats machine-based systems whose outputs are derived through learned premises as AI (1.3). Tools whose outputs follow only from rules or formulae written by people are out of scope (1.3, footnote 6). A logistic regression can count as both a statistical model and AI (IP, Annex A). The technique sets the starting point for Complexity (4.12b). For third-party AI, the visibility the bank has into the model and its data counts too (4.12b), and AI switched on inside software the bank already uses must be identified as well (4.2, footnote 21). Self-updating AI needs enhanced change controls (5.25c). Here that tightens monitoring but does not move the tier, because MAS places change frequency under change management, not materiality.",
   fin:"Impact is the potential consequence of a failure, malfunction or poor performance (4.12a). Use the extreme but plausible loss, not the expected one. If the worst case is a loss of SGD 30,000, the use case cannot reach a high tier however complex the model is. The bands assume a mid-sized bank and are meant to be scaled to the institution's capital and risk appetite.",
   nf:"Impact also covers customers and other stakeholders: fairness, ethical conduct, consumer protection and the sensitivity of the data processed (4.12a). The Impact rating is the higher of the financial and the non-financial answer, so a use case with a small loss figure can still rate high if it decides on individual customers.",
   rel:"Reliance is how far the decision or output depends on the AI: the autonomy granted and the degree of human involvement or oversight (4.12c). AI agents with authority to act sit at the top of the scale.",
@@ -596,6 +609,7 @@ const INFO = {
   distribution:"The split across tiers is a calibration check, not a quota. If too many use cases land in Tier 1, validation capacity spreads thin and the impact bands are probably set too low. If almost none do, the scale is probably too lenient.",
   map:"Each cell counts the use cases with that Impact (rows) and Complexity (columns), split by tier. Click a cell to list its use cases on the right, and click a name to open it in Assess. Rows at Impact 1 and 2 are capped: nothing there can reach Tier 1, whatever the complexity. Reliance, the third dimension, shows in the list and in the inventory.",
   agent:"For agents, MAS expects the inventory to record agent-specific attributes: an identifier, the tools and systems the agent can access, its components and the guardrails imposed (4.7, footnote 25). Testing has to cover key failure modes and whether the guardrails hold (5.15). Monitoring covers the actions taken and tools used, with kill switches for high risk materiality AI (5.23). Guardrails count only where they sit outside the model, such as limits on data access, tool calls and network egress: an instruction in the prompt can be talked around. This method adds two rules of its own. An agent that can move money without a hard limit gets Impact 4 or higher, because without a limit there is no plausible worst case to estimate below that. And a kill switch earns no credit where actions cannot be undone: it stops the next action, not the last one.",
+  vendor:"Third-party AI is AI developed, owned, operated or provided by an external party that the bank procures, subscribes to or relies on (footnote 10). The bank keeps primary accountability for it (5.11). For Complexity, MAS asks how much visibility the bank has into the technology and the data (4.12b). Visibility can come from the vendor's documentation or from certifications and assessments by independent, competent parties, but not from self-attestations (5.11a). Where disclosure falls short, compensating testing on the bank's own data and use case is expected (5.10), and so are notice of vendor updates (5.11d, f) and contingency plans for vendor failure (5.11e). MAS expectations on outsourcing and third-party services apply on top (footnote 39), so this profile is not a vendor due diligence. It asks only what changes the AI rating and the AI controls. This method turns two of these into rules. Complexity gets one extra point unless the bank has both visibility (documentation or an independent assessment) and its own test on its own data. Then the model is rated like one the bank built itself. And a vendor model the bank is not told about before it changes is monitored as self-updating AI (5.25c), because from the bank's side that is what it is. Concentration on a few providers (5.11c) is a portfolio question rather than a use case question. Supply chain checks (5.11b) matter most where a vendor's product runs on someone else's foundation model, and belong in the third-party assessment.",
   hist:"Scores across the inventory, with the Tier 2 and Tier 1 thresholds marked. Bars carry the final tier, so a use case pulled up by the fat-tail rule shows as Tier 1 inside the Tier 2 range. That right-hand tail is where independent validation capacity goes."
 };
 
@@ -608,7 +622,7 @@ const REQ = {
 };
 
 const EXAMPLES = [
-  {id:"ex-credit",name:"Retail credit scoring (vendor model)",shows:"Opaque vendor model deciding on customers",tech:"deep",tp:true,dyn:false,fin:4,nf:4,rel:4},
+  {id:"ex-credit",name:"Retail credit scoring (vendor model)",shows:"The vendor's word alone does not count",tech:"deep",tp:true,dyn:false,fin:4,nf:4,rel:4,vendor:{vis:"self",tested:true,change:false,exit:false}},
   {id:"ex-aml",name:"Transaction monitoring alert scoring",shows:"Simple model, Tier 1 through a regulatory duty",tech:"tree",tp:false,dyn:false,fin:3,nf:5,rel:4},
   {id:"ex-agent",name:"Loan operations agent posting entries",shows:"No hard limit lifts Impact to 4",tech:"agent",tp:false,dyn:false,fin:3,nf:2,rel:4,agent:{access:"money",limit:false,reversible:false,guard:false,log:true}},
   {id:"ex-atm",name:"ATM cash demand forecast",shows:"Complex and automatic, small worst case",tech:"deep",tp:false,dyn:true,fin:1,nf:1,rel:4},
@@ -689,13 +703,35 @@ function agentPoints(u){
   if(!ag.log) pts.push({t:"Actions and tool calls are not logged",ref:"5.23(a)",open:true});
   return pts;
 }
+/* third-party AI: what the bank can see and control (fn 10, 4.12b, 5.10, 5.11) */
+const VIS=[
+  {v:"docs",s:"Documentation",label:"Usable documentation from the vendor",hint:"Model design, data used, test results. Counts together with a test on the bank's own data"},
+  {v:"indep",s:"Independent",label:"Independent assessment or certification",hint:"By a competent third party, not the vendor itself. Counts together with a test on the bank's own data"},
+  {v:"self",s:"Vendor's word",label:"The vendor's own statement only",hint:"Self-attestation or sales material. Does not count as visibility"},
+  {v:"none",s:"Nothing",label:"Nothing usable disclosed",hint:"A black box behind an interface"}
+];
+const VENDOR_DEF={vis:"self",tested:false,change:false,exit:false};
+const vendorOf=u=>Object.assign({},VENDOR_DEF,u.vendor||{});
+const isTP=u=>!!u.tp&&!!TECH[u.tech].ai;
+const seen=u=>{const v=vendorOf(u);return (v.vis==="docs"||v.vis==="indep")&&v.tested};
+const opaque=u=>isTP(u)&&!seen(u);
+const silent=u=>isTP(u)&&!vendorOf(u).change;
+function vendorPoints(u){
+  const v=vendorOf(u), pts=[{t:"Inventory record linked to the third-party or outsourcing register",ref:"4.6, fn 23",open:false}];
+  if(v.vis==="self") pts.push({t:"Only the vendor's own statement. Self-attestations do not count as visibility",ref:"5.11(a)",open:true});
+  if(v.vis==="none") pts.push({t:"Nothing usable disclosed about the model or its data",ref:"5.11(a)",open:true});
+  if(!v.tested) pts.push({t:"Not tested on the bank's own data and use case",ref:"5.10",open:true});
+  if(!v.change) pts.push({t:"No notice before the vendor changes it, so it is monitored as self-updating",ref:"5.11(d)",open:true});
+  if(!v.exit) pts.push({t:"No fallback if the vendor fails or stops support",ref:"5.11(e)",open:true});
+  return pts;
+}
 function assess(u){
   const tech=TECH[u.tech], rawI=Math.max(u.fin,u.nf);
   let I=rawI, floor=false;
   if(!tech.ai) return {tier:"OOS",ai:false,I,C:0,R:u.rel,S:null,fat:false};
   if(isAgent(u)){const ag=agentOf(u); if(ag.access==="money"&&!ag.limit&&I<4){I=4;floor=true}}
-  const C=Math.min(5,tech.c+(u.tp?1:0));
-  const g=grade(I,C,u.rel); g.ai=true; g.floor=floor; g.rawI=rawI; return g;
+  const opq=opaque(u), C=Math.min(5,tech.c+(opq?1:0));
+  const g=grade(I,C,u.rel); g.ai=true; g.floor=floor; g.rawI=rawI; g.opq=opq; g.rawC=tech.c; return g;
 }
 /* human review counts only if it passes the checks: timing and authority decide whether it counts at all,
    volume and override tracking decide whether it counts in full */
@@ -732,7 +768,17 @@ if(!store.reviewed||typeof store.reviewed!=="object") store.reviewed={};
 
 const NOW=new Date(), NOW_M=NOW.getFullYear()*12+NOW.getMonth();
 const mLabel=m=>new Date(Math.floor(m/12),m%12,1).toLocaleDateString("en-GB",{month:"short",year:"numeric"});
-const SAMPLE=SAMPLE_RAW.map((r,i)=>({id:"s"+i,name:r[0],area:r[1],tech:r[2],tp:!!r[3],dyn:!!r[4],fin:r[5],nf:r[6],rel:r[7],lastM:r[8]===null?null:NOW_M-r[8],src:"sample",agent:r[2]==="agent"?Object.assign({},EXAMPLES.find(e=>e.id==="ex-agent").agent):undefined}));
+/* vendor profiles for the illustrative third-party use cases; the rest keep the default (vendor's word, nothing agreed) */
+const SAMPLE_VENDOR={
+  "Retail credit scoring (vendor model)":{vis:"self",tested:true,change:false,exit:false},
+  "Name-screening match scoring":{vis:"indep",tested:true,change:true,exit:true},
+  "KYC document extraction":{vis:"docs",tested:true,change:true,exit:false},
+  "Customer service chatbot":{vis:"none",tested:true,change:false,exit:false},
+  "Invoice data extraction":{vis:"docs",tested:true,change:true,exit:true},
+  "CV screening (HR vendor tool)":{vis:"self",tested:false,change:false,exit:false},
+  "Lead scoring inside CRM software":{vis:"none",tested:false,change:false,exit:false}
+};
+const SAMPLE=SAMPLE_RAW.map((r,i)=>({id:"s"+i,name:r[0],area:r[1],tech:r[2],tp:!!r[3],dyn:!!r[4],fin:r[5],nf:r[6],rel:r[7],lastM:r[8]===null?null:NOW_M-r[8],src:"sample",agent:r[2]==="agent"?Object.assign({},EXAMPLES.find(e=>e.id==="ex-agent").agent):undefined,vendor:r[3]?Object.assign({},VENDOR_DEF,SAMPLE_VENDOR[r[0]]||{}):undefined}));
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -774,7 +820,7 @@ tabs.forEach((t,i)=>{
 const hashMap={assess:"tab-assess",portfolio:"tab-portfolio",method:"tab-method"};
 
 /* ---------- assess ---------- */
-const copyEx=x=>{const c=Object.assign({},x); if(x.agent) c.agent=Object.assign({},x.agent); return c};
+const copyEx=x=>{const c=Object.assign({},x); if(x.agent) c.agent=Object.assign({},x.agent); if(x.vendor) c.vendor=Object.assign({},x.vendor); return c};
 let cur=copyEx(EXAMPLES[0]), curEx=EXAMPLES[0].id;
 const ctl={human:false,hr:[false,false,false,false],kill:false,explain:false};
 
@@ -814,6 +860,14 @@ function renderForm(){
     $("#row-limit").hidden=ag.access!=="money";
     $("#a-limit").checked=ag.limit; $("#a-rev").checked=ag.reversible; $("#a-guard").checked=ag.guard; $("#a-log").checked=ag.log;
   }
+  $("#vd-block").hidden=!cur.tp;
+  if(cur.tp){
+    if(!cur.vendor) cur.vendor=Object.assign({},VENDOR_DEF);
+    const v=cur.vendor;
+    $("#o-vis").innerHTML=VIS.map(o=>{const on=o.v===v.vis;return '<label class="'+(on?"on":"")+'" data-v="'+o.v+'"><input type="radio" name="vis" id="vis-'+o.v+'" value="'+o.v+'"'+(on?" checked":"")+'><span class="s">'+esc(o.s)+'</span></label>'}).join("");
+    const vo=VIS.find(o=>o.v===v.vis); $("#d-vis").innerHTML='<b>'+esc(vo.label)+'</b><span>'+esc(vo.hint)+'</span>';
+    $("#v-test").checked=v.tested; $("#v-change").checked=v.change; $("#v-exit").checked=v.exit;
+  }
   $("#c-human").checked=ctl.human; $("#c-kill").checked=ctl.kill; $("#c-explain").checked=ctl.explain;
   ctl.hr.forEach((v,i)=>{$("#h"+i).checked=v});
   $("#hr-checks").hidden=!ctl.human;
@@ -838,6 +892,10 @@ document.getElementById("p-assess").addEventListener("change",e=>{
   else if(t.id==="a-rev") cur.agent.reversible=t.checked;
   else if(t.id==="a-guard") cur.agent.guard=t.checked;
   else if(t.id==="a-log") cur.agent.log=t.checked;
+  else if(t.name==="vis") cur.vendor.vis=t.value;
+  else if(t.id==="v-test") cur.vendor.tested=t.checked;
+  else if(t.id==="v-change") cur.vendor.change=t.checked;
+  else if(t.id==="v-exit") cur.vendor.exit=t.checked;
   else if(t.id==="f-tp") cur.tp=t.checked;
   else if(t.id==="f-dyn") cur.dyn=t.checked;
   else if(t.id==="c-human") ctl.human=t.checked;
@@ -873,6 +931,10 @@ function renderVerdict(){
       st.push(a.floor?'<b>Agent rule</b> <span class="hit">applies.</span> It can move money without a hard limit, so Impact rises from '+a.rawI+' to 4':
         (ag.access==="money"&&!ag.limit)?'<b>Agent rule</b> applies, but Impact is already '+a.I:
         '<b>Agent rule</b> does not apply. It needs money movement without a hard limit');}
+    if(isTP(cur)){const vo=VIS.find(o=>o.v===vendorOf(cur).vis);
+      const vv=vendorOf(cur).vis, why=vv==="none"?'Nothing usable is disclosed':(vv==="self"?'Only the vendor\'s own statement':(vv==="docs"?'Documentation, but no test on the bank\'s own data':'An independent assessment, but no test on the bank\'s own data'));
+      st.push(a.opq?(a.C>a.rawC?'<b>Visibility rule</b> <span class="hit">applies.</span> '+why+', so Complexity rises from '+a.rawC+' to '+a.C+' '+ref("4.12b, 5.10, 5.11(a)"):'<b>Visibility rule</b> applies, but Complexity is already 5'):
+        '<b>Visibility rule</b> does not apply. With '+(vv==="docs"?'usable documentation':'an independent assessment')+' and a test on the bank\'s own data, it is rated like a model the bank built itself '+ref("5.10, 5.11(a)"));}
     st.push(a.tier==="BG"?'<b>Basic governance</b> <span class="hit">applies.</span> Impact 1 and every output checked by a person '+ref("2.3"):'<b>Basic governance</b> does not apply. It needs Impact 1 and a person checking every output '+ref("2.3"));
     if(a.tier!=="BG"){
       st.push('<b>Score</b> <span class="num">'+a.I+' × ('+a.C+' + '+a.R+') ÷ 2 = '+a.S.toFixed(1)+'</span>, which gives Tier '+a.base);
@@ -884,12 +946,16 @@ function renderVerdict(){
 
   const cy=cycleFor(a.tier);
   let mon="";
-  if(cy){mon=a.tier===1?"continuous":(a.tier===2?"quarterly":"annual attestation"); if(cur.dyn) mon=a.tier===1?"continuous with enhanced drift checks":(a.tier===2?"monthly, as it updates itself":"quarterly, as it updates itself");}
+  if(cy){mon=a.tier===1?"continuous":(a.tier===2?"quarterly":"annual attestation"); if(cur.dyn) mon=a.tier===1?"continuous with enhanced drift checks":(a.tier===2?"monthly, as it updates itself":"quarterly, as it updates itself"); else if(silent(cur)) mon=a.tier===1?"continuous with enhanced drift checks, as the vendor can change it without notice":(a.tier===2?"monthly, as the vendor can change it without notice":"quarterly, as the vendor can change it without notice");}
   h+='<div class="v-sec"><div class="v-sec-h"><h4>What it triggers</h4>'+(a.tier==="BG"?iBtn("bg","About basic governance"):a.fat?iBtn("fattail","About the fat-tail rule"):a.ai&&a.I<=2?iBtn("cap","About the Impact cap"):"")+'</div><ul class="req">'+REQ[a.tier].map(r=>'<li>'+esc(r[0])+' '+ref(r[1])+'</li>').join("")+'</ul>'+(cy?'<p class="small muted" style="margin-top:8px">In this policy: review every <span class="num">'+cy+'</span> months, monitoring '+mon+'.</p>':'')+'</div>';
 
   if(isAgent(cur)){
     const pts=agentPoints(cur), n=pts.filter(p=>p.open).length;
     h+='<div class="v-sec"><div class="v-sec-h"><h4>Agent profile'+(n?' · '+n+' open':'')+'</h4>'+iBtn("agent","About the agent profile")+'</div><ul class="req">'+pts.map(p=>'<li class="'+(p.open?"open":"")+'">'+(p.open?'<span class="hit">Open.</span> ':'')+esc(p.t)+(p.ref?' '+ref(p.ref):'')+'</li>').join("")+'</ul></div>';
+  }
+  if(isTP(cur)){
+    const pts=vendorPoints(cur), n=pts.filter(p=>p.open).length;
+    h+='<div class="v-sec"><div class="v-sec-h"><h4>Vendor profile'+(n?' · '+n+' open':'')+'</h4>'+iBtn("vendor","About the vendor profile")+'</div><ul class="req">'+pts.map(p=>'<li class="'+(p.open?"open":"")+'">'+(p.open?'<span class="hit">Open.</span> ':'')+esc(p.t)+(p.ref?' '+ref(p.ref):'')+'</li>').join("")+'</ul>'+((a.tier===3||a.tier==="BG")&&n?'<p class="small muted" style="margin-top:8px">At '+TIER_NAME[a.tier]+' these are proportionate checks rather than findings '+ref("5.11")+'.</p>':'')+'</div>';
   }
   if(a.ai){
     if(ctl.human||ctl.kill||ctl.explain){
@@ -911,7 +977,7 @@ function renderVerdict(){
 }
 
 function addToPortfolio(){
-  store.user.push({id:"u"+Date.now().toString(36),name:(cur.name||"Untitled use case").slice(0,80),area:"Added by you",tech:cur.tech,tp:!!cur.tp,dyn:!!cur.dyn,fin:cur.fin,nf:cur.nf,rel:cur.rel,agent:isAgent(cur)?Object.assign({},cur.agent):undefined,lastM:null,src:"user"});
+  store.user.push({id:"u"+Date.now().toString(36),name:(cur.name||"Untitled use case").slice(0,80),area:"Added by you",tech:cur.tech,tp:!!cur.tp,dyn:!!cur.dyn,fin:cur.fin,nf:cur.nf,rel:cur.rel,agent:isAgent(cur)?Object.assign({},cur.agent):undefined,vendor:cur.tp?Object.assign({},VENDOR_DEF,cur.vendor||{}):undefined,lastM:null,src:"user"});
   save();
   $("#added").innerHTML='Added. <a href="#portfolio" id="goPf">View portfolio</a>';
   $("#goPf").addEventListener("click",e=>{e.preventDefault();showTab("tab-portfolio");window.scrollTo({top:0})});
@@ -936,20 +1002,21 @@ $("#tb-go").addEventListener("click",()=>document.getElementById("verdict").scro
 const sb=$("#f-sample"); sb.checked=store.showSample!==false;
 sb.addEventListener("change",()=>{store.showSample=sb.checked;save();renderDash()});
 let filter="all", sortKey="default", sortDir=1, cellSel=null;
-const FILTER_LABEL={"att-t1":"Tier 1 without validation in cycle","att-agent":"Agents with open points","att-review":"Tier 2 and 3 reviews overdue or never done"};
+const FILTER_LABEL={"att-t1":"Tier 1 without validation in cycle","att-agent":"Agents with open points","att-vendor":"Third-party AI in Tier 1 or 2 with open points","att-review":"Tier 2 and 3 reviews overdue or never done"};
 
 function items(){
   return (store.showSample!==false?SAMPLE:[]).concat(store.user).map(u=>{
     const a=assess(u), lastM=store.reviewed[u.id]!==undefined?store.reviewed[u.id]:u.lastM, cy=cycleFor(a.tier);
     let status="na",due=null;
     if(cy){ if(lastM===null||lastM===undefined) status="never"; else {due=lastM+cy;status=NOW_M<=due?"in":"over"} }
-    const open=isAgent(u)?agentPoints(u).filter(p=>p.open).length:0;
-    return Object.assign({},u,{a,lastM,status,due,open});
+    const open=isAgent(u)?agentPoints(u).filter(p=>p.open).length:0, openV=isTP(u)?vendorPoints(u).filter(p=>p.open).length:0;
+    return Object.assign({},u,{a,lastM,status,due,open,openV});
   });
 }
 const ATT={
   "att-t1":x=>x.a.tier===1&&x.status!=="in",
   "att-agent":x=>isAgent(x)&&x.open>0,
+  "att-vendor":x=>isTP(x)&&(x.a.tier===1||x.a.tier===2)&&x.openV>0,
   "att-review":x=>(x.a.tier===2||x.a.tier===3)&&(x.status==="over"||x.status==="never")
 };
 function passFilter(x){
@@ -967,7 +1034,7 @@ function sortRows(rows){
 }
 function openInAssess(id){
   const x=items().find(z=>z.id===id); if(!x) return;
-  cur={name:x.name,tech:x.tech,tp:!!x.tp,dyn:!!x.dyn,fin:x.fin,nf:x.nf,rel:x.rel}; if(x.agent) cur.agent=Object.assign({},x.agent);
+  cur={name:x.name,tech:x.tech,tp:!!x.tp,dyn:!!x.dyn,fin:x.fin,nf:x.nf,rel:x.rel}; if(x.agent) cur.agent=Object.assign({},x.agent); if(x.vendor) cur.vendor=Object.assign({},x.vendor);
   curEx=null; baseEx=null; ctl.human=ctl.kill=ctl.explain=false; ctl.hr=[false,false,false,false];
   renderExamples(); renderForm(); renderVerdict(); showTab("tab-assess");
   const el=document.querySelector(".assess"); if(el) window.scrollTo({top:el.getBoundingClientRect().top+scrollY-80,behavior:reduce?"auto":"smooth"});
@@ -989,7 +1056,7 @@ function renderDash(){
   h+='</div>';
 
   /* needs attention */
-  const att=[["att-t1","Tier 1 use case"+"s"," without independent validation in cycle","5.19"],["att-agent","Agent"+"s"," with open points","4.7, 5.15, 5.23"],["att-review","Tier 2 and 3 review"+"s"," overdue or never done","5.20"]];
+  const att=[["att-t1","Tier 1 use case"+"s"," without independent validation in cycle","5.19"],["att-agent","Agent"+"s"," with open points","4.7, 5.15, 5.23"],["att-vendor","Third-party AI use case"+"s"," in Tier 1 or 2 with open points","5.10, 5.11"],["att-review","Tier 2 and 3 review"+"s"," overdue or never done","5.20"]];
   h+='<div class="att"><div class="att-h"><h3>Needs attention</h3><span class="small muted">Click a line to filter the inventory</span></div>';
   att.forEach(([k,noun,rest,r])=>{
     const c=all.filter(ATT[k]).length, nm=c===1?noun.slice(0,-1):noun;
@@ -1050,7 +1117,7 @@ function renderDash(){
   h+='<div class="tablewrap"><table><thead><tr>'+cols.map(([k,l,c])=>'<th class="'+c+'" aria-sort="'+(sortKey===k?(sortDir>0?"ascending":"descending"):"none")+'"><button type="button" class="sortb" data-sort="'+k+'">'+l+(sortKey===k?(sortDir>0?' ↑':' ↓'):'')+'</button></th>').join("")+'<th></th></tr></thead><tbody>';
   rows.forEach(x=>{
     const a=x.a, stT={in:"In cycle",over:"Overdue",never:a.tier===1?"No validation on record":"Never reviewed",na:"Not applicable"}[x.status];
-    h+='<tr><td><button type="button" class="linkbtn op" data-open="'+x.id+'">'+esc(x.name)+'</button>'+(x.src==="user"?'<span class="tag">yours</span>':'')+(a.fat?'<span class="tag fat">fat tail</span>':'')+(x.dyn?'<span class="tag">self-updating</span>':'')+(isAgent(x)?'<span class="tag'+(x.open?" fat":"")+'">agent'+(x.open?' · '+x.open+' open':'')+'</span>':'')+'</td><td class="muted">'+esc(x.area)+'</td><td class="n">'+a.I+'</td><td class="n">'+(a.ai?a.C:"")+'</td><td class="n">'+(a.ai?a.R:"")+'</td><td class="n">'+(a.S===null?"":a.S.toFixed(1))+'</td><td><span class="tierc"><span class="sw hx-'+a.tier+'"></span>'+TIER_NAME[a.tier]+'</span></td><td><span class="st '+x.status+'">'+stT+'</span></td><td class="num">'+(x.due!==null?mLabel(x.due):(x.status==="never"?"Now":""))+'</td><td style="white-space:nowrap;text-align:right">'+((x.status==="over"||x.status==="never")?'<button type="button" class="linkbtn sm" data-rev="'+x.id+'">Record review</button>':'')+(x.src==="user"?' <button type="button" class="linkbtn sm" data-del="'+x.id+'">Remove</button>':'')+'</td></tr>';
+    h+='<tr><td><button type="button" class="linkbtn op" data-open="'+x.id+'">'+esc(x.name)+'</button>'+(x.src==="user"?'<span class="tag">yours</span>':'')+(a.fat?'<span class="tag fat">fat tail</span>':'')+(x.dyn?'<span class="tag">self-updating</span>':'')+(isAgent(x)?'<span class="tag'+(x.open?" fat":"")+'">agent'+(x.open?' · '+x.open+' open':'')+'</span>':'')+(isTP(x)?'<span class="tag'+(x.openV&&(a.tier===1||a.tier===2)?" fat":"")+'">vendor'+(x.openV?' · '+x.openV+' open':'')+'</span>':'')+'</td><td class="muted">'+esc(x.area)+'</td><td class="n">'+a.I+'</td><td class="n">'+(a.ai?a.C:"")+'</td><td class="n">'+(a.ai?a.R:"")+'</td><td class="n">'+(a.S===null?"":a.S.toFixed(1))+'</td><td><span class="tierc"><span class="sw hx-'+a.tier+'"></span>'+TIER_NAME[a.tier]+'</span></td><td><span class="st '+x.status+'">'+stT+'</span></td><td class="num">'+(x.due!==null?mLabel(x.due):(x.status==="never"?"Now":""))+'</td><td style="white-space:nowrap;text-align:right">'+((x.status==="over"||x.status==="never")?'<button type="button" class="linkbtn sm" data-rev="'+x.id+'">Record review</button>':'')+(x.src==="user"?' <button type="button" class="linkbtn sm" data-del="'+x.id+'">Remove</button>':'')+'</td></tr>';
   });
   if(!rows.length) h+='<tr><td colspan="10" class="empty">No use cases match this filter.</td></tr>';
   h+='</tbody></table></div><p class="small muted" style="margin-top:12px">Click a name to open it in Assess. Record review marks a review as done this month, in your browser only. '+(Object.keys(store.reviewed).length?'<button type="button" class="btn btn-sm" id="resetRev">Reset review marks</button>':'')+'</p></div>';
@@ -1101,6 +1168,7 @@ function renderMethod(){
     ["Rate","Three dimensions, at a minimum",'<p>The materiality assessment has to cover at least Impact, Complexity and Reliance '+ref("4.12")+'. MAS found the same three groupings in practice across the banks it reviewed '+ref("IP 5.3.1")+'.</p><ul><li><b>Impact</b> is the worst plausible consequence for the bank, its customers and other stakeholders, taken as the higher of the financial and non-financial rating.</li><li><b>Complexity</b> reflects the technique, its novelty, explainability and the visibility into third-party models.</li><li><b>Reliance</b> reflects autonomy and the degree of human involvement.</li></ul><p>MAS rates the use case, not the model '+ref("4.10")+'. One model used in two places can carry two ratings.</p>'],
     ["Combine","From three ratings to one tier",'<div class="formula">Score = Impact × (Complexity + Reliance) ÷ 2<span>15 and above: Tier 1 · 8 up to 15: Tier 2 · below 8: Tier 3</span></div><p>Impact multiplies, so a complex model with a small worst case stays low. Three rules sit on top.</p><ul><li><b>Fat tail.</b> Impact 3+, Complexity 5 and Reliance 4+ go to Tier 1 even below 15.</li><li><b>Impact cap.</b> Impact 1 allows at most Tier 3, Impact 2 at most Tier 2.</li><li><b>Basic governance.</b> Impact 1 with a person checking every output '+ref("2.3")+'.</li></ul>'+mt+'<p class="small muted" style="margin-top:10px">The table sets Complexity and Reliance equal. Fat-tail cases sit off this diagonal.</p>'],
     ["Agents","What an agent can reach",'<p>For AI agents the inventory records more than a model: an identifier, the tools and systems the agent can access, its components and its guardrails '+ref("4.7, fn 25")+'. Failure modes and guardrails are tested before deployment '+ref("5.15")+', and actions and tool use are monitored once it runs '+ref("5.23")+'.</p><ul><li><b>No limit, no low estimate.</b> An agent that can move money without a hard limit gets Impact 4 or higher. The limit is what makes a worst case estimable.</li><li><b>Stopping is not undoing.</b> Where actions cannot be reversed, a kill switch earns no credit on Reliance. It prevents the next action, not the last one.</li></ul>'],
+    ["Vendors","What the bank can see",'<p>Third-party AI covers models and services built or run by an external party, including AI inside software the bank already uses '+ref("fn 10, fn 21")+'. The bank keeps primary accountability '+ref("5.11")+'. Visibility into the technology and its data feeds Complexity '+ref("4.12b")+'. Documentation or independent assessments count, self-attestations do not '+ref("5.11(a)")+'. Gaps call for testing on the bank\'s own data '+ref("5.10")+', notice of updates and contingency plans '+ref("5.11(d), (e)")+'.</p><ul><li><b>The vendor\'s word is not visibility.</b> Complexity gets one extra point unless the bank has documentation or an independent assessment and has tested the model on its own data. Then it is rated like its own.</li><li><b>Unannounced is self-updating.</b> A vendor model the bank is not told about before it changes is monitored like AI that retrains itself.</li></ul>'],
     ["Mitigate","Inherent and residual",'<p>Each use case is rated before controls and after them '+ref("4.11")+'. The residual rating must be within risk appetite before deployment. Here controls can lower Reliance (human review, kill switch) and Complexity (explainability tooling). They never lower Impact, and together they lower the tier by one step at most. Validation depth follows the inherent tier, because the controls themselves are what validation has to test.</p><p>Human review is tested, not assumed. It counts only if the review happens before the output takes effect and the reviewer can stop it and knows when to, because authority means little without something independent to judge the output against. It counts in full only if the volume leaves time for each case and overrides are tracked '+ref("5.9")+'. A reviewer who never says no is a finding, not a control.</p>'],
     ["Validate","What each tier triggers",'<ul><li><b>Tier 1.</b> Independent validation before deployment '+ref("5.19")+', regular independent re-validation '+ref("5.24")+', continuous monitoring '+ref("5.23")+' and tested contingency plans '+ref("5.3")+'.</li><li><b>Tier 2 and Tier 3.</b> Documented review by someone outside development, such as peer review '+ref("5.20")+', with proportionate monitoring.</li><li><b>Basic governance.</b> Accountability, usage rules, an approved tool list, training and compliance checks '+ref("2.5")+'.</li></ul><p>MAS sets no review frequency. The default cycles here, 12, 12 and 24 months, are a policy choice and can be changed on the Portfolio tab. Self-updating models get tighter monitoring '+ref("5.25c")+' without a higher tier.</p>'],
     ["Plan","Timeline",'<ul><li><b>7 October 2026.</b> Guidelines published.</li><li><b>7 October 2027.</b> Oversight, identification, inventory and materiality assessment expected (Sections 3 and 4).</li><li><b>7 October 2028.</b> Lifecycle controls and capability expected (Sections 5 and 6) '+ref("1.8")+'.</li></ul><p>Proportionality applies throughout '+ref("1.6, 2.1")+'. Identification, inventory and tiering come first, and that is the step this page covers.</p>']
